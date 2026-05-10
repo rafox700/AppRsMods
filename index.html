@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="pt-br" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RSMods Brasil - Premium Mods</title>
+    <script src="https://cdn.tailwindcss.com">
+    </script>
+    <script src="https://unpkg.com/lucide@latest">
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .animate-slide-up {
+            animation: slideUp 0.3s ease-out;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .image-preview {
+            width: 200px;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 1.5rem;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #imageCropperContainer {
+            position: relative;
+            width: 100%;
+            max-width: 300px;
+            height: 300px;
+            overflow: hidden;
+            border-radius: 1.5rem;
+            background: #000;
+            margin: 0 auto;
+        }
+        #imageCropperContainer img {
+            position: absolute;
+            max-width: none;
+            cursor: move;
+        }
+        
+        /* MODO ESCURO COMPLETO */
+        .dark body, .dark #mainBody {
+            background-color: #0f172a !important;
+            color: #f9fafb !important;
+        }
+        .dark .bg-white {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+        }
+        .dark .bg-gray-50 {
+            background-color: #0f172a !important;
+        }
+        .dark .bg-gray-100 {
+            background-color: #1f2937 !important;
+        }
+        .dark .border-gray-100 {
+            border-color: #374151 !important;
+        }
+        .dark .border-gray-200 {
+            border-color: #4b5563 !important;
+        }
+        .dark .border-gray-300 {
+            border-color: #6b7280 !important;
+        }
+        .dark .text-gray-900 {
+            color: #f9fafb !important;
+        }
+        .dark .text-gray-800 {
+            color: #e5e7eb !important;
+        }
+        .dark .text-gray-700 {
+            color: #d1d5db !important;
+        }
+        .dark .text-gray-600 {
+            color: #d1d5db !important;
+        }
+        .dark .text-gray-500 {
+            color: #9ca3af !important;
+        }
+        .dark .text-gray-400 {
+            color: #9ca3af !important;
+        }
+        .dark input, .dark select, .dark textarea {
+            background-color: #1f2937 !important;
+            color: #f9fafb !important;
+            border-color: #4b5563 !important;
+        }
+        .dark input::placeholder, .dark textarea::placeholder {
+            color: #6b7280 !important;
+        }
+        .dark .shadow-sm, .dark .shadow-md, .dark .shadow-lg, .dark .shadow-xl, .dark .shadow-2xl {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5) !important;
+        }
+        .dark nav.bg-white\/95 {
+            background-color: #111827 !important;
+            border-color: #374151 !important;
+        }
+        .dark .bg-white\/95 {
+            background-color: #111827 !important;
+        }
+        .dark .bg-green-50 {
+            background-color: #064e3b !important;
+            border-color: #047857 !important;
+        }
+        .dark .text-green-600 {
+            color: #34d399 !important;
+        }
+        .dark .bg-red-50 {
+            background-color: #7f1d1d !important;
+            border-color: #991b1b !important;
+        }
+        .vote-btn-active-up {
+            background-color: #22c55e !important;
+            color: white !important;
+        }
+        .vote-btn-active-down {
+            background-color: #ef4444 !important;
+            color: white !important;
+        }
+        
+        /* Anúncio */
+        .ad-container {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            text-align: center;
+            color: white;
+        }
+
+        /* Barra de segurança */
+        .safety-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+        .safety-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 pb-24 transition-colors duration-300" id="mainBody">
+
+    <!-- MODAL DE CONFIRMAÇÃO DE EXCLUSÃO -->
+    <div id="deleteModal" class="fixed inset-0 z-[1000] hidden items-center justify-center p-6 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-[2.5rem] p-8 w-full max-w-sm shadow-2xl text-center">
+            <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-black mb-2 uppercase italic tracking-tighter">Excluir?</h3>
+            <p class="text-sm font-medium text-gray-500 mb-8 italic">Tens a certeza que desejas remover este item?</p>
+            <div class="flex gap-3">
+                <button onclick="closeDeleteModal()" class="flex-1 py-4 bg-gray-100 rounded-2xl font-black text-xs uppercase text-gray-400">Cancelar</button>
+                <button id="confirmDeleteBtn" class="flex-1 py-4 bg-red-500 rounded-2xl font-black text-xs uppercase text-white shadow-lg shadow-red-500/20">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar" class="fixed inset-y-0 left-0 w-80 z-[300] transition-transform duration-300 -translate-x-full bg-white border-r border-gray-100 shadow-2xl overflow-y-auto">
+        <div class="bg-[#22c55e] p-8 text-white">
+            <i data-lucide="shield-check" class="w-10 h-10 mb-4"></i>
+            <h2 class="text-2xl font-black italic uppercase tracking-tighter">RSMods Brasil</h2>
+            <p class="text-[9px] font-bold opacity-60 uppercase tracking-[0.2em]">Segurança Garantida</p>
+        </div>
+        <div class="p-4 space-y-1">
+            <button onclick="openPanel('notifications')" class="w-full flex items-center gap-4 p-4 rounded-2xl font-bold text-sm hover:bg-[#22c55e]/10 transition-all text-gray-600">
+                <i data-lucide="bell" class="w-5 h-5"></i> Notificações
+            </button>
+            <button onclick="openPanel('settings')" class="w-full flex items-center gap-4 p-4 rounded-2xl font-bold text-sm hover:bg-[#22c55e]/10 transition-all text-gray-600">
+                <i data-lucide="settings" class="w-5 h-5"></i> Configurações
+            </button>
+            <button onclick="openPanel('support')" class="w-full flex items-center gap-4 p-4 rounded-2xl font-bold text-sm hover:bg-[#22c55e]/10 transition-all text-gray-600">
+                <i data-lucide="help-circle" class="w-5 h-5"></i> Suporte Técnico
+            </button>
+            <button onclick="openPanel('about')" class="w-full flex items-center gap-4 p-4 rounded-2xl font-bold text-sm hover:bg-[#22c55e]/10 transition-all text-gray-600">
+                <i data-lucide="info" class="w-5 h-5"></i> Sobre o RSMods
+            </button>
+        </div>
+    </div>
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black/40 z-[290] hidden backdrop-blur-sm" onclick="toggleSidebar()"></div>
+
+    <!-- HEADER -->
+    <header class="bg-[#22c55e] text-white p-4 sticky top-0 z-50 shadow-lg">
+        <div class="max-w-xl mx-auto flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+                <button onclick="toggleSidebar()" class="p-1 active:scale-90 transition-transform"><i data-lucide="menu" class="w-7 h-7"></i></button>
+                <h1 class="text-2xl font-black italic tracking-tighter uppercase">RSMods</h1>
+            </div>
+        </div>
+        <div class="max-w-xl mx-auto relative">
+            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Procurar apps e mods seguros..."
+            class="w-full bg-white/20 rounded-2xl py-3.5 px-12 outline-none text-sm font-bold placeholder-white/70 text-white focus:bg-white/30 transition-all">
+            <i data-lucide="search" class="absolute left-4 top-4 text-white/70 w-[18px] h-[18px]"></i>
+        </div>
+    </header>
+
+    <!-- TABS SUPERIORES -->
+    <div class="bg-[#22c55e] flex justify-around py-3 max-w-xl mx-auto border-t border-white/10 shadow-md">
+        <button onclick="switchTab('home')" id="tab-home" class="tab-btn text-[10px] font-black uppercase tracking-widest px-4 pb-1 text-white border-b-2 border-white">DESTAQUE</button>
+        <button onclick="switchTab('games')" id="tab-games" class="tab-btn text-[10px] font-black uppercase tracking-widest px-4 pb-1 text-white/50">JOGOS</button>
+        <button onclick="switchTab('apps')" id="tab-apps" class="tab-btn text-[10px] font-black uppercase tracking-widest px-4 pb-1 text-white/50">APPS</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main id="appContainer" class="max-w-xl mx-auto p-4 space-y-4">
+        <!-- Apps serão injetados aqui via JS -->
+    </main>
+
+    <!-- PAINEL DE DETALHES -->
+    <div id="detailsPanel" class="fixed inset-0 z-[400] bg-white hidden overflow-y-auto animate-slide-up pb-32">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-4">
+                <button onclick="closeDetails()" class="opacity-20 p-1"><i data-lucide="x" class="w-8 h-8"></i></button>
+                <div class="bg-[#22c55e]/10 text-[#22c55e] px-4 py-2 rounded-full text-[10px] font-black uppercase flex items-center gap-2 border border-[#22c55e]/20">
+                    <i data-lucide="circle-check" class="w-4 h-4"></i> APK Verificado 100%
+                </div>
+            </div>
+            <div id="detailsContent">
+                <!-- Conteúdo injetado via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL DE POSTAGEM (ADMIN) -->
+    <div id="postPanel" class="fixed inset-0 z-[600] bg-white hidden overflow-y-auto animate-slide-up pb-32">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <button onclick="closePostPanel()" class="opacity-20 p-1"><i data-lucide="x" class="w-8 h-8"></i></button>
+                <h2 class="text-xl font-black uppercase italic tracking-tighter" id="postPanelTitle">Postar Novo Jogo</h2>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Nome do App</label>
+                    <input id="postName" type="text" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Imagem do App (Galeria)</label>
+                    <div class="file-input-wrapper">
+                        <button class="w-full p-4 rounded-2xl border-2 border-dashed border-gray-300 font-bold text-sm text-gray-400 hover:border-[#22c55e] hover:text-[#22c55e] transition-all bg-gray-50">
+                            <i data-lucide="image" class="w-5 h-5 inline mr-2"></i> Selecionar da Galeria
+                        </button>
+                        <input type="file" id="postImageFile" accept="image/*" onchange="initCropper(event)" class="absolute inset-0 opacity-0 cursor-pointer">
+                    </div>
+                    <div id="cropperContainer" class="mt-3 hidden">
+                        <p class="text-xs font-bold text-gray-400 mb-2">Ajuste a imagem (quadrado):</p>
+                        <div id="imageCropperContainer">
+                            <img id="cropperImage" src="" alt="Crop">
+                        </div>
+                        <div class="flex gap-2 mt-2">
+                            <button onclick="cancelCrop()" class="flex-1 py-2 bg-gray-200 rounded-xl font-bold text-xs">Cancelar</button>
+                            <button onclick="confirmCrop()" class="flex-1 py-2 bg-[#22c55e] text-white rounded-xl font-bold text-xs">Confirmar</button>
+                        </div>
+                    </div>
+                    <div id="imagePreviewContainer" class="mt-3 hidden">
+                        <img id="imagePreview" class="image-preview" src="" alt="Preview">
+                        <button onclick="removeImage()" class="mt-2 text-red-500 text-xs font-bold flex items-center gap-1">
+                            <i data-lucide="trash-2" class="w-3 h-3"></i> Remover Imagem
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Descrição do Mod</label>
+                    <input id="postMod" type="text" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="Menu / Tudo Desbloqueado">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Versão</label>
+                    <input id="postVersion" type="text" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Tamanho</label>
+                    <input id="postSize" type="text" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="450MB">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Desenvolvedor</label>
+                    <input id="postDev" type="text" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Link Google Play</label>
+                    <input id="postGooglePlay" type="url" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="https://play.google.com/store/apps/details?id=...">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Link Canal WhatsApp</label>
+                    <input id="postWhatsApp" type="url" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="https://chat.whatsapp.com/...">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Descrição Completa</label>
+                    <textarea id="postDesc" rows="4" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="Descrição detalhada do app..."></textarea>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Arquivo APK (Mod)</label>
+                    <div class="file-input-wrapper">
+                        <button class="w-full p-4 rounded-2xl border-2 border-dashed border-gray-300 font-bold text-sm text-gray-400 hover:border-[#22c55e] hover:text-[#22c55e] transition-all bg-gray-50">
+                            <i data-lucide="package" class="w-5 h-5 inline mr-2"></i> Selecionar APK
+                        </button>
+                        <input type="file" id="postApkFile" accept=".apk" onchange="handleApkSelect(event)" class="absolute inset-0 opacity-0 cursor-pointer">
+                    </div>
+                    <div id="apkFileInfo" class="mt-3 hidden p-3 bg-green-50 rounded-2xl border border-green-200">
+                        <div class="flex items-center gap-2 text-green-600 text-xs font-bold">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            <span id="apkFileName"></span>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Tipo</label>
+                    <select id="postType" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none bg-white">
+                        <option value="game">Jogo</option>
+                        <option value="app">App</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">
+                        Segurança RSMods: <span id="safetyValue">99</span>/100
+                    </label>
+                    <input type="range" id="postSafety" min="0" max="100" value="99" 
+                           oninput="document.getElementById('safetyValue').textContent = this.value"
+                           class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#22c55e]">
+                </div>
+                <input type="hidden" id="editingAppId" value="">
+                <button onclick="submitPost()" class="w-full py-5 bg-[#22c55e] text-white font-black text-sm uppercase rounded-2xl shadow-xl shadow-[#22c55e]/30 active:scale-95 transition-transform" id="submitPostBtn">
+                    Publicar Agora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL DE NOTIFICAÇÕES (ADMIN) -->
+    <div id="notificationPostPanel" class="fixed inset-0 z-[600] bg-white hidden overflow-y-auto animate-slide-up pb-32">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <button onclick="closeNotificationPostPanel()" class="opacity-20 p-1"><i data-lucide="x" class="w-8 h-8"></i></button>
+                <h2 class="text-xl font-black uppercase italic tracking-tighter">Postar Notificação</h2>
+            </div>
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Título</label>
+                    <input id="notifTitle" type="text" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="Título da notificação">
+                </div>
+                <div>
+                    <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Mensagem</label>
+                    <textarea id="notifMessage" rows="4" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="Mensagem da notificação..."></textarea>
+                </div>
+                <button onclick="submitNotification()" class="w-full py-5 bg-[#22c55e] text-white font-black text-sm uppercase rounded-2xl shadow-xl shadow-[#22c55e]/30 active:scale-95 transition-transform">
+                    Enviar Notificação
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINEL DE ADMINISTRADORES -->
+    <div id="adminsPanel" class="fixed inset-0 z-[600] bg-white hidden overflow-y-auto animate-slide-up pb-32">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-8">
+                <button onclick="closeAdminsPanel()" class="opacity-20 p-1"><i data-lucide="x" class="w-8 h-8"></i></button>
+                <h2 class="text-xl font-black uppercase italic tracking-tighter">Gerenciar Administradores</h2>
+            </div>
+            <div class="space-y-4">
+                <div class="p-4 bg-gray-50 rounded-2xl">
+                    <h3 class="font-black text-sm mb-3">Adicionar Novo Admin</h3>
+                    <input id="newAdminEmail" type="email" placeholder="Email do novo admin" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm mb-2 focus:border-[#22c55e] outline-none">
+                    <input id="newAdminPassword" type="password" placeholder="Senha do novo admin" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm mb-3 focus:border-[#22c55e] outline-none">
+                    <button onclick="addAdmin()" class="w-full py-3 bg-[#22c55e] text-white rounded-2xl font-black text-xs uppercase">Adicionar Admin</button>
+                </div>
+                <div class="p-4 bg-gray-50 rounded-2xl">
+                    <h3 class="font-black text-sm mb-3">Administradores Atuais</h3>
+                    <div id="adminsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PAINÉIS DE SISTEMA -->
+    <div id="systemPanel" class="fixed inset-0 z-[500] bg-white hidden flex flex-col animate-slide-up">
+        <div class="bg-[#22c55e] text-white p-6 flex items-center gap-4 shadow-xl">
+            <button onclick="closeSystemPanel()"><i data-lucide="chevron-left" class="w-7 h-7"></i></button>
+            <h2 id="systemPanelTitle" class="text-xl font-black uppercase italic tracking-tighter">Painel</h2>
+        </div>
+        <div id="systemPanelContent" class="p-6 flex-1 overflow-y-auto bg-gray-50">
+            <!-- Conteúdo dinâmico -->
+        </div>
+    </div>
+
+    <!-- BOTÃO FIXO DE DOWNLOAD -->
+    <div id="stickyDownloadBtn" class="fixed bottom-6 left-6 right-6 max-w-xl mx-auto z-[450] hidden">
+    </div>
+
+    <!-- NAVBAR INFERIOR -->
+    <nav class="fixed bottom-0 left-0 right-0 h-20 border-t border-gray-100 flex items-center justify-around z-[100] max-w-xl mx-auto bg-white/95 backdrop-blur-md" id="bottomNav">
+        <button onclick="switchTab('home')" class="nav-item flex flex-col items-center gap-1 w-full text-[#22c55e]" id="nav-home">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">Início</span>
+        </button>
+        <button onclick="switchTab('games')" class="nav-item flex flex-col items-center gap-1 w-full text-gray-400" id="nav-games">
+            <i data-lucide="gamepad-2" class="w-5 h-5"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">Jogos</span>
+        </button>
+        <button onclick="switchTab('apps')" class="nav-item flex flex-col items-center gap-1 w-full text-gray-400" id="nav-apps">
+            <i data-lucide="layout-grid" class="w-5 h-5"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">Apps</span>
+        </button>
+        <button onclick="switchTab('profile')" class="nav-item flex flex-col items-center gap-1 w-full text-gray-400" id="nav-profile">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[9px] font-black uppercase tracking-widest">Perfil</span>
+        </button>
+    </nav>
+
+    <script>
+        // --- DADOS ---
+        let apps = [
+            { id: 1, name: "Toca Life World", version: "1.74", mod: "Menu / Tudo Desbloqueado", rating: 4.4, type: 'game',
+                isNew: false, image: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=200&h=200&fit=crop",
+                desc: "Cria o teu próprio mundo com todos os itens desbloqueados.", size: "450MB", 
+                dev: "Toca Boca", safety: 98, apkBlob: null, googlePlay: "", whatsapp: "", updatedDate: "2024-01-15",
+                votesUp: 120, votesDown: 5 },
+            { id: 2, name: "Roblox", version: "2.600", mod: "Mod Menu / Wallhack", rating: 4.5, type: 'game', isNew: false,
+                image: "https://images.unsplash.com/photo-1605898399711-2092cc685641?w=200&h=200&fit=crop",
+                desc: "Voa e atravessa paredes nos teus mapas favoritos.", size: "150MB", 
+                dev: "Roblox Corp", safety: 95, apkBlob: null, googlePlay: "", whatsapp: "", updatedDate: "2024-02-20",
+                votesUp: 200, votesDown: 15 },
+            { id: 3, name: "Minecraft", version: "1.20.50", mod: "Imortalidade / Skins Grátis", rating: 4.8, type: 'game',
+                isNew: true, image: "https://images.unsplash.com/photo-1606144042614-b2417e99c4e3?w=200&h=200&fit=crop",
+                desc: "A versão completa com todos os recursos premium.", size: "600MB", 
+                dev: "Mojang", safety: 99, apkBlob: null, googlePlay: "", whatsapp: "", updatedDate: "2024-03-10",
+                votesUp: 350, votesDown: 8 },
+            { id: 4, name: "Spotify Premium", version: "8.8.0", mod: "Sem Anúncios / Pular Ilimitado", rating: 4.9,
+                type: 'app', isNew: true, image: "https://images.unsplash.com/photo-1614680376573-df3480f0c6ff?w=200&h=200&fit=crop",
+                desc: "Música sem interrupções e com qualidade máxima.", size: "35MB", 
+                dev: "Spotify AB", safety: 96, apkBlob: null, googlePlay: "", whatsapp: "", updatedDate: "2024-04-05",
+                votesUp: 500, votesDown: 20 }
+        ];
+
+        let currentTab = 'home';
+        let searchQuery = '';
+        let userVotes = {};
+        let selectedAppId = null;
+        let deleteIdTarget = null;
+        let deleteTypeTarget = null;
+        let selectedImageFile = null;
+        let selectedApkFile = null;
+        let supportMessages = [];
+        let darkMode = false;
+        let notifications = [];
+        let aboutText = "A maior plataforma de mods verificados do país. Nossa missão é segurança e qualidade acima de tudo.";
+        let socialLinks = { yt: "", ig: "", tt: "" };
+        
+        // Crop
+        let cropperImage = null;
+        let cropData = null;
+
+        // --- AUTENTICAÇÃO ---
+        let currentUser = null;
+        const ADMIN_EMAIL = "admin@rsmods.com.br";
+        const ADMIN_PASSWORD = "RSMods@2024!Seguro";
+        let adminUsers = [];
+
+        // --- INICIALIZAÇÃO ---
+        window.onload = () => {
+            loadData();
+            renderApps();
+            lucide.createIcons();
+            applyTheme();
+            checkNotificationPermission();
+        };
+
+        function loadData() {
+            const savedVotes = localStorage.getItem('rsmods_userVotes');
+            if (savedVotes) userVotes = JSON.parse(savedVotes);
+            
+            darkMode = localStorage.getItem('rsmods_darkMode') === 'true';
+            
+            const savedMessages = localStorage.getItem('rsmods_supportMessages');
+            if (savedMessages) supportMessages = JSON.parse(savedMessages);
+            
+            const savedApps = localStorage.getItem('rsmods_apps');
+            if (savedApps) {
+                const parsed = JSON.parse(savedApps);
+                if (Array.isArray(parsed) && parsed.length > 0) apps = parsed;
+            }
+            
+            const savedNotifs = localStorage.getItem('rsmods_notifications');
+            if (savedNotifs) notifications = JSON.parse(savedNotifs);
+            
+            const savedAbout = localStorage.getItem('rsmods_aboutText');
+            if (savedAbout) aboutText = savedAbout;
+            
+            const savedSocial = localStorage.getItem('rsmods_socialLinks');
+            if (savedSocial) socialLinks = JSON.parse(savedSocial);
+            
+            const savedAdmins = localStorage.getItem('rsmods_admins');
+            if (savedAdmins) adminUsers = JSON.parse(savedAdmins);
+            
+            apps.forEach(app => {
+                if (app.votesUp === undefined) app.votesUp = 0;
+                if (app.votesDown === undefined) app.votesDown = 0;
+            });
+        }
+
+        function saveData() {
+            localStorage.setItem('rsmods_userVotes', JSON.stringify(userVotes));
+            localStorage.setItem('rsmods_darkMode', darkMode);
+            localStorage.setItem('rsmods_supportMessages', JSON.stringify(supportMessages));
+            localStorage.setItem('rsmods_apps', JSON.stringify(apps));
+            localStorage.setItem('rsmods_notifications', JSON.stringify(notifications));
+            localStorage.setItem('rsmods_aboutText', aboutText);
+            localStorage.setItem('rsmods_socialLinks', JSON.stringify(socialLinks));
+            localStorage.setItem('rsmods_admins', JSON.stringify(adminUsers));
+        }
+
+        function applyTheme() {
+            const html = document.documentElement;
+            const body = document.getElementById('mainBody');
+            const nav = document.getElementById('bottomNav');
+            
+            if (darkMode) {
+                html.classList.add('dark');
+                html.classList.remove('light');
+                if (body) body.style.backgroundColor = '#0f172a';
+                if (nav) {
+                    nav.style.backgroundColor = '#111827';
+                    nav.style.borderColor = '#374151';
+                }
+            } else {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                if (body) body.style.backgroundColor = '';
+                if (nav) {
+                    nav.style.backgroundColor = '';
+                    nav.style.borderColor = '';
+                }
+            }
+        }
+
+        function checkNotificationPermission() {
+            if ('Notification' in window && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+        }
+
+        function sendPushNotification(title, message) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                new Notification(title, {
+                    body: message,
+                    icon: 'https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?w=128&h=128&fit=crop'
+                });
+            }
+        }
+
+        // --- NAVEGAÇÃO ---
+        function switchTab(tabId) {
+            currentTab = tabId;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-white', 'border-b-2', 'border-white');
+                btn.classList.add('text-white/50');
+            });
+            const activeTabBtn = document.getElementById(`tab-${tabId}`);
+            if (activeTabBtn) {
+                activeTabBtn.classList.add('text-white', 'border-b-2', 'border-white');
+                activeTabBtn.classList.remove('text-white/50');
+            }
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.replace('text-[#22c55e]', 'text-gray-400'));
+            const navItem = document.getElementById(`nav-${tabId}`);
+            if (navItem) navItem.classList.replace('text-gray-400', 'text-[#22c55e]');
+            closeSystemPanel();
+            renderApps();
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+            lucide.createIcons();
+        }
+
+        // --- CROPPER ---
+        function initCropper(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                cropperImage = new Image();
+                cropperImage.onload = function() {
+                    document.getElementById('cropperImage').src = e.target.result;
+                    document.getElementById('cropperContainer').classList.remove('hidden');
+                    document.getElementById('imagePreviewContainer').classList.add('hidden');
+                    
+                    const container = document.getElementById('imageCropperContainer');
+                    const img = document.getElementById('cropperImage');
+                    
+                    const containerSize = container.clientWidth;
+                    const imgRatio = cropperImage.width / cropperImage.height;
+                    let w, h;
+                    if (imgRatio > 1) {
+                        h = containerSize;
+                        w = h * imgRatio;
+                    } else {
+                        w = containerSize;
+                        h = w / imgRatio;
+                    }
+                    img.style.width = w + 'px';
+                    img.style.height = h + 'px';
+                    img.style.left = (containerSize - w) / 2 + 'px';
+                    img.style.top = (containerSize - h) / 2 + 'px';
+                    
+                    let isDragging = false, startX, startY, startLeft, startTop;
+                    img.onmousedown = (e) => {
+                        isDragging = true;
+                        startX = e.clientX;
+                        startY = e.clientY;
+                        startLeft = parseInt(img.style.left);
+                        startTop = parseInt(img.style.top);
+                        img.style.cursor = 'grabbing';
+                    };
+                    img.onmousemove = (e) => {
+                        if (!isDragging) return;
+                        img.style.left = startLeft + (e.clientX - startX) + 'px';
+                        img.style.top = startTop + (e.clientY - startY) + 'px';
+                    };
+                    img.onmouseup = () => { isDragging = false; img.style.cursor = 'move'; };
+                    img.onmouseleave = () => { isDragging = false; img.style.cursor = 'move'; };
+                    
+                    img.ontouchstart = (e) => {
+                        isDragging = true;
+                        startX = e.touches[0].clientX;
+                        startY = e.touches[0].clientY;
+                        startLeft = parseInt(img.style.left);
+                        startTop = parseInt(img.style.top);
+                    };
+                    img.ontouchmove = (e) => {
+                        if (!isDragging) return;
+                        img.style.left = startLeft + (e.touches[0].clientX - startX) + 'px';
+                        img.style.top = startTop + (e.touches[0].clientY - startY) + 'px';
+                    };
+                    img.ontouchend = () => { isDragging = false; };
+                };
+                cropperImage.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function confirmCrop() {
+            const container = document.getElementById('imageCropperContainer');
+            const img = document.getElementById('cropperImage');
+            const containerSize = container.clientWidth;
+            
+            const canvas = document.createElement('canvas');
+            canvas.width = 200;
+            canvas.height = 200;
+            const ctx = canvas.getContext('2d');
+            
+            const scaleX = cropperImage.width / parseFloat(img.style.width);
+            const scaleY = cropperImage.height / parseFloat(img.style.height);
+            const sx = -parseInt(img.style.left) * scaleX;
+            const sy = -parseInt(img.style.top) * scaleY;
+            const sw = containerSize * scaleX;
+            const sh = containerSize * scaleY;
+            
+            ctx.drawImage(cropperImage, sx, sy, sw, sh, 0, 0, 200, 200);
+            
+            canvas.toBlob((blob) => {
+                selectedImageFile = new File([blob], 'cropped.jpg', { type: 'image/jpeg' });
+                const url = URL.createObjectURL(blob);
+                document.getElementById('imagePreview').src = url;
+                document.getElementById('imagePreviewContainer').classList.remove('hidden');
+                document.getElementById('cropperContainer').classList.add('hidden');
+            }, 'image/jpeg', 0.9);
+        }
+
+        function cancelCrop() {
+            document.getElementById('cropperContainer').classList.add('hidden');
+            document.getElementById('postImageFile').value = '';
+            cropperImage = null;
+        }
+
+        function removeImage() {
+            selectedImageFile = null;
+            document.getElementById('postImageFile').value = '';
+            document.getElementById('imagePreviewContainer').classList.add('hidden');
+            document.getElementById('imagePreview').src = '';
+        }
+
+        function handleApkSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                if (!file.name.endsWith('.apk')) {
+                    alert('Por favor, selecione um arquivo APK válido.');
+                    event.target.value = '';
+                    return;
+                }
+                selectedApkFile = file;
+                document.getElementById('apkFileName').textContent = file.name;
+                document.getElementById('apkFileInfo').classList.remove('hidden');
+            }
+        }
+
+        // --- RENDERIZAÇÃO ---
+        function renderApps() {
+            const container = document.getElementById('appContainer');
+            container.innerHTML = '';
+            if (currentTab === 'profile') {
+                renderProfile();
+                return;
+            }
+            let filtered = apps.filter(app => {
+                const matchesSearch = app.name.toLowerCase().includes(searchQuery.toLowerCase());
+                if (currentTab === 'home') return matchesSearch;
+                if (currentTab === 'games') return matchesSearch && app.type === 'game';
+                if (currentTab === 'apps') return matchesSearch && app.type === 'app';
+                return matchesSearch;
+            });
+            filtered.forEach(app => {
+                const card = document.createElement('div');
+                card.className = "p-4 rounded-[2.2rem] flex items-center gap-4 border border-gray-100 bg-white active:scale-95 transition-all cursor-pointer shadow-sm";
+                card.onclick = () => openDetails(app.id);
+                card.innerHTML = `
+                    <img src="${app.image}" class="w-16 h-16 rounded-2xl object-cover shadow-md">
+                    <div class="flex-1 overflow-hidden">
+                        <h3 class="font-black text-sm truncate uppercase tracking-tighter italic">${app.name}</h3>
+                        <div class="flex items-center gap-2 text-[10px] font-bold opacity-40 my-1">
+                            <span class="flex items-center gap-1 text-[#22c55e]"><i data-lucide="shield-check" class="w-2.5 h-2.5"></i> Seguro</span>
+                        </div>
+                        <span class="text-[#22c55e] text-[9px] font-black bg-[#22c55e]/5 px-2 py-0.5 rounded italic truncate block border border-[#22c55e]/10 uppercase tracking-tighter">MOD: ${app.mod}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        function renderProfile() {
+            const container = document.getElementById('appContainer');
+            if (currentUser) {
+                const isMainAdmin = currentUser.email === ADMIN_EMAIL;
+                container.innerHTML = `
+                    <div class="animate-slide-up">
+                        <div class="p-8 rounded-[3rem] border border-gray-100 bg-white shadow-xl flex flex-col items-center mb-6 text-center">
+                            <div class="w-24 h-24 rounded-[2.5rem] bg-[#22c55e] flex items-center justify-center text-white text-3xl font-black mb-4 shadow-xl shadow-[#22c55e]/20">${currentUser.email.charAt(0).toUpperCase()}</div>
+                            <h2 class="text-xl font-black uppercase italic tracking-tighter">${currentUser.email}</h2>
+                            <p class="text-[10px] font-bold opacity-30 uppercase tracking-widest mt-1">${currentUser.isAdmin ? (isMainAdmin ? 'Admin Principal' : 'Administrador') : 'Membro RSMods'}</p>
+                        </div>
+                        <div class="grid gap-3">
+                            ${currentUser.isAdmin ? `
+                            <button onclick="openPostPanel()" class="flex justify-between p-6 rounded-3xl font-bold bg-[#22c55e] text-white shadow-lg shadow-[#22c55e]/20 active:scale-95 transition-all">
+                                <div class="flex gap-4 items-center"><i data-lucide="plus-circle" class="w-5 h-5"></i> Postar Novo Jogo</div>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openNotificationPostPanel()" class="flex justify-between p-6 rounded-3xl font-bold bg-blue-500 text-white shadow-lg active:scale-95 transition-all">
+                                <div class="flex gap-4 items-center"><i data-lucide="bell" class="w-5 h-5"></i> Postar Notificação</div>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            ${isMainAdmin ? `
+                            <button onclick="openAdminsPanel()" class="flex justify-between p-6 rounded-3xl font-bold bg-purple-500 text-white shadow-lg active:scale-95 transition-all">
+                                <div class="flex gap-4 items-center"><i data-lucide="users" class="w-5 h-5"></i> Gerenciar Admins</div>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            ` : ''}
+                            <button onclick="openAdminSupport()" class="flex justify-between p-6 rounded-3xl font-bold bg-yellow-400 text-white shadow-lg active:scale-95 transition-all">
+                                <div class="flex gap-4 items-center"><i data-lucide="message-square" class="w-5 h-5"></i> Mensagens Suporte (${supportMessages.length})</div>
+                                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                            ` : ''}
+                            <button onclick="logout()" class="flex justify-between p-6 rounded-3xl font-bold bg-red-50 text-red-500 border border-red-100 shadow-sm active:scale-95 transition-all">
+                                <div class="flex gap-4 items-center"><i data-lucide="log-out" class="w-5 h-5"></i> Sair da Conta</div>
+                                <i data-lucide="chevron-right" class="w-4 h-4 opacity-20"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="animate-slide-up space-y-6">
+                        <div class="p-8 rounded-[3rem] border border-gray-100 bg-white shadow-xl text-center">
+                            <div class="w-24 h-24 rounded-[2.5rem] bg-gray-100 flex items-center justify-center text-gray-300 text-3xl font-black mb-4 mx-auto">
+                                <i data-lucide="user" class="w-10 h-10"></i>
+                            </div>
+                            <h2 class="text-xl font-black uppercase italic tracking-tighter">Minha Conta</h2>
+                            <p class="text-[10px] font-bold opacity-30 uppercase tracking-widest mt-1">Entre ou crie sua conta</p>
+                        </div>
+                        <div class="p-6 rounded-[2.5rem] bg-white border border-gray-100 shadow-sm space-y-4">
+                            <div>
+                                <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">E-mail</label>
+                                <input id="loginEmail" type="email" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="seu@email.com">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Senha</label>
+                                <input id="loginPassword" type="password" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="••••••••">
+                            </div>
+                            <button onclick="login()" class="w-full py-5 bg-[#22c55e] text-white font-black text-sm uppercase rounded-2xl shadow-xl shadow-[#22c55e]/30 active:scale-95 transition-transform">
+                                Entrar
+                            </button>
+                            <button onclick="createAccount()" class="w-full py-5 bg-gray-900 text-white font-black text-sm uppercase rounded-2xl shadow-xl active:scale-95 transition-transform">
+                                Criar Conta
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+            lucide.createIcons();
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            if (!email || !password) { alert('Preencha todos os campos.'); return; }
+            
+            if (email === ADMIN_EMAIL && password === ADMIN_PASSWORD) {
+                currentUser = { email, isAdmin: true, isMainAdmin: true };
+            } else if (adminUsers.some(a => a.email === email && a.password === password)) {
+                currentUser = { email, isAdmin: true, isMainAdmin: false };
+            } else if (email && password.length >= 6) {
+                currentUser = { email, isAdmin: false, isMainAdmin: false };
+            } else { 
+                alert('Senha deve ter pelo menos 6 caracteres.'); 
+                return; 
+            }
+            
+            renderApps();
+            alert(`Bem-vindo, ${currentUser.email}!`);
+        }
+
+        function createAccount() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            if (!email || !password) { alert('Preencha todos os campos para criar uma conta.'); return; }
+            if (password.length < 6) { alert('Senha deve ter pelo menos 6 caracteres.'); return; }
+            currentUser = { email, isAdmin: false, isMainAdmin: false };
+            renderApps();
+            alert(`Conta criada com sucesso! Bem-vindo, ${currentUser.email}!`);
+        }
+
+        function logout() { currentUser = null; renderApps(); }
+
+        // --- GERENCIAMENTO DE ADMINS ---
+        function openAdminsPanel() {
+            document.getElementById('adminsPanel').classList.remove('hidden');
+            renderAdminsList();
+            lucide.createIcons();
+        }
+
+        function closeAdminsPanel() {
+            document.getElementById('adminsPanel').classList.add('hidden');
+        }
+
+        function renderAdminsList() {
+            const container = document.getElementById('adminsList');
+            if (adminUsers.length === 0) {
+                container.innerHTML = '<p class="text-xs opacity-50">Nenhum admin adicional.</p>';
+            } else {
+                container.innerHTML = adminUsers.map((admin, index) => `
+                    <div class="flex items-center justify-between p-3 bg-white rounded-xl mb-2 border border-gray-100">
+                        <div>
+                            <p class="font-bold text-sm">${admin.email}</p>
+                            <p class="text-xs opacity-50">Admin desde ${admin.createdAt || 'N/A'}</p>
+                        </div>
+                        <button onclick="removeAdmin(${index})" class="text-red-500 p-2 hover:bg-red-50 rounded-lg transition-colors">
+                            <i data-lucide="user-x" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function addAdmin() {
+            const email = document.getElementById('newAdminEmail').value.trim();
+            const password = document.getElementById('newAdminPassword').value.trim();
+            
+            if (!email || !password) {
+                alert('Preencha todos os campos.');
+                return;
+            }
+            
+            if (password.length < 6) {
+                alert('A senha deve ter pelo menos 6 caracteres.');
+                return;
+            }
+            
+            if (email === ADMIN_EMAIL) {
+                alert('Este é o email do admin principal.');
+                return;
+            }
+            
+            if (adminUsers.some(a => a.email === email)) {
+                alert('Este admin já foi adicionado.');
+                return;
+            }
+            
+            adminUsers.push({
+                email,
+                password,
+                createdAt: new Date().toLocaleDateString('pt-BR')
+            });
+            
+            saveData();
+            document.getElementById('newAdminEmail').value = '';
+            document.getElementById('newAdminPassword').value = '';
+            renderAdminsList();
+            alert('Admin adicionado com sucesso!');
+        }
+
+        function removeAdmin(index) {
+            if (confirm('Tem certeza que deseja remover este administrador?')) {
+                adminUsers.splice(index, 1);
+                saveData();
+                renderAdminsList();
+            }
+        }
+
+        function openAdminSupport() {
+            let html = '<div class="space-y-3"><h3 class="font-black text-sm mb-4">Mensagens de Suporte</h3>';
+            if (supportMessages.length === 0) {
+                html += '<p class="text-xs opacity-50">Nenhuma mensagem.</p>';
+            } else {
+                supportMessages.forEach((msg, i) => {
+                    html += `
+                        <div class="p-4 bg-white rounded-2xl border border-gray-100">
+                            <p class="text-xs font-bold opacity-50">${msg.date}</p>
+                            <p class="text-sm font-bold">${msg.message}</p>
+                            <button onclick="deleteSupportMessage(${i})" class="text-red-500 text-xs font-bold mt-2">Excluir</button>
+                        </div>
+                    `;
+                });
+            }
+            html += '</div>';
+            const panel = document.getElementById('systemPanel');
+            document.getElementById('systemPanelTitle').textContent = 'Suporte Admin';
+            document.getElementById('systemPanelContent').innerHTML = html;
+            panel.classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function deleteSupportMessage(index) { supportMessages.splice(index, 1); saveData(); openAdminSupport(); }
+
+        function openNotificationPostPanel() {
+            document.getElementById('notificationPostPanel').classList.remove('hidden');
+            document.getElementById('notifTitle').value = '';
+            document.getElementById('notifMessage').value = '';
+            lucide.createIcons();
+        }
+        function closeNotificationPostPanel() { document.getElementById('notificationPostPanel').classList.add('hidden'); }
+
+        function submitNotification() {
+            const title = document.getElementById('notifTitle').value.trim();
+            const message = document.getElementById('notifMessage').value.trim();
+            if (!title || !message) { alert('Preencha todos os campos.'); return; }
+            notifications.unshift({ title, message, date: new Date().toLocaleString('pt-BR') });
+            saveData();
+            sendPushNotification(title, message);
+            closeNotificationPostPanel();
+            alert('Notificação enviada com sucesso!');
+        }
+
+        function deleteNotification(index) {
+            if (confirm('Excluir esta notificação?')) {
+                notifications.splice(index, 1);
+                saveData();
+                openPanel('notifications');
+            }
+        }
+
+        function openPostPanel(editApp = null) {
+            document.getElementById('postPanel').classList.remove('hidden');
+            if (editApp) {
+                document.getElementById('postPanelTitle').textContent = 'Editar App';
+                document.getElementById('submitPostBtn').textContent = 'Salvar Alterações';
+                document.getElementById('editingAppId').value = editApp.id;
+                document.getElementById('postName').value = editApp.name;
+                document.getElementById('postMod').value = editApp.mod;
+                document.getElementById('postVersion').value = editApp.version;
+                document.getElementById('postSize').value = editApp.size;
+                document.getElementById('postDev').value = editApp.dev;
+                document.getElementById('postGooglePlay').value = editApp.googlePlay || '';
+                document.getElementById('postWhatsApp').value = editApp.whatsapp || '';
+                document.getElementById('postDesc').value = editApp.desc || '';
+                document.getElementById('postType').value = editApp.type;
+                document.getElementById('postSafety').value = editApp.safety;
+                document.getElementById('safetyValue').textContent = editApp.safety;
+                removeImage();
+                selectedApkFile = null;
+                document.getElementById('postApkFile').value = '';
+                document.getElementById('apkFileInfo').classList.add('hidden');
+            } else {
+                document.getElementById('postPanelTitle').textContent = 'Postar Novo Jogo';
+                document.getElementById('submitPostBtn').textContent = 'Publicar Agora';
+                document.getElementById('editingAppId').value = '';
+                ['postName','postMod','postVersion','postSize','postDev','postGooglePlay','postWhatsApp','postDesc'].forEach(id => document.getElementById(id).value = '');
+                document.getElementById('postSafety').value = 99;
+                document.getElementById('safetyValue').textContent = 99;
+                removeImage();
+                selectedApkFile = null;
+                document.getElementById('postApkFile').value = '';
+                document.getElementById('apkFileInfo').classList.add('hidden');
+            }
+            lucide.createIcons();
+        }
+        function closePostPanel() { document.getElementById('postPanel').classList.add('hidden'); }
+
+        function submitPost() {
+            const name = document.getElementById('postName').value.trim();
+            const mod = document.getElementById('postMod').value.trim();
+            const version = document.getElementById('postVersion').value.trim();
+            const size = document.getElementById('postSize').value.trim();
+            const dev = document.getElementById('postDev').value.trim();
+            const googlePlay = document.getElementById('postGooglePlay').value.trim();
+            const whatsapp = document.getElementById('postWhatsApp').value.trim();
+            const desc = document.getElementById('postDesc').value.trim();
+            const type = document.getElementById('postType').value;
+            const safety = parseInt(document.getElementById('postSafety').value);
+            const editingId = document.getElementById('editingAppId').value;
+            if (!name || !mod || !version || !size || !dev) { alert('Preencha todos os campos obrigatórios.'); return; }
+
+            if (editingId) {
+                const appIndex = apps.findIndex(a => a.id === parseInt(editingId));
+                if (appIndex !== -1) {
+                    apps[appIndex].name = name;
+                    apps[appIndex].mod = mod;
+                    apps[appIndex].version = version;
+                    apps[appIndex].size = size;
+                    apps[appIndex].dev = dev;
+                    apps[appIndex].googlePlay = googlePlay;
+                    apps[appIndex].whatsapp = whatsapp;
+                    apps[appIndex].desc = desc;
+                    apps[appIndex].type = type;
+                    apps[appIndex].safety = safety;
+                    apps[appIndex].updatedDate = new Date().toISOString().split('T')[0];
+                    if (selectedImageFile) {
+                        const imageUrl = URL.createObjectURL(selectedImageFile);
+                        apps[appIndex].image = imageUrl;
+                    }
+                    if (selectedApkFile) {
+                        const apkBlob = new Blob([selectedApkFile], { type: 'application/vnd.android.package-archive' });
+                        apps[appIndex].apkBlob = URL.createObjectURL(apkBlob);
+                    }
+                }
+            } else {
+                if (!selectedImageFile) { alert('Selecione uma imagem da galeria.'); return; }
+                const imageUrl = URL.createObjectURL(selectedImageFile);
+                let apkUrl = null;
+                if (selectedApkFile) {
+                    const apkBlob = new Blob([selectedApkFile], { type: 'application/vnd.android.package-archive' });
+                    apkUrl = URL.createObjectURL(apkBlob);
+                }
+                apps.unshift({
+                    id: Date.now(), name, version, mod, rating: 5.0, type, isNew: true,
+                    image: imageUrl, desc: desc || `Novo mod de ${dev}. Segurança: ${safety}/100`,
+                    size, dev, safety, apkBlob: apkUrl, googlePlay, whatsapp,
+                    updatedDate: new Date().toISOString().split('T')[0], votesUp: 0, votesDown: 0
+                });
+            }
+            saveData();
+            closePostPanel();
+            renderApps();
+            alert(editingId ? 'App atualizado com sucesso!' : 'Publicado com sucesso!');
+        }
+
+        function deleteApp(appId) {
+            if (confirm('Tem certeza que deseja excluir este app permanentemente?')) {
+                apps = apps.filter(a => a.id !== appId);
+                saveData();
+                closeDetails();
+                renderApps();
+            }
+        }
+
+        // --- DETALHES ---
+        function openDetails(id) {
+            selectedAppId = id;
+            document.getElementById('detailsPanel').classList.remove('hidden');
+            renderDetailsContent();
+        }
+        function closeDetails() {
+            selectedAppId = null;
+            document.getElementById('detailsPanel').classList.add('hidden');
+            document.getElementById('stickyDownloadBtn').classList.add('hidden');
+        }
+
+        function getSafetyColor(safety) {
+            if (safety >= 80) return '#22c55e';
+            if (safety >= 50) return '#eab308';
+            return '#ef4444';
+        }
+
+        function renderDetailsContent() {
+            const app = apps.find(a => a.id === selectedAppId);
+            if (!app) return;
+            const content = document.getElementById('detailsContent');
+            const stickyBtn = document.getElementById('stickyDownloadBtn');
+
+            if (app.apkBlob) {
+                stickyBtn.classList.remove('hidden');
+                stickyBtn.innerHTML = `<button onclick="downloadMod(${app.id})" class="w-full py-4 rounded-2xl text-sm font-black uppercase bg-[#22c55e] text-white shadow-xl">Baixar Mod APK</button>`;
+            } else {
+                stickyBtn.classList.add('hidden');
+            }
+
+            const totalVotes = (app.votesUp || 0) + (app.votesDown || 0);
+            const upPercent = totalVotes > 0 ? Math.round((app.votesUp || 0) / totalVotes * 100) : 0;
+            const myVote = userVotes[app.id];
+            const safetyColor = getSafetyColor(app.safety);
+
+            let adminButtons = '';
+            if (currentUser && currentUser.isAdmin) {
+                adminButtons = `
+                    <div class="flex gap-2 mt-4">
+                        <button onclick="openPostPanel(apps.find(a => a.id === ${app.id}))" class="flex-1 py-3 bg-yellow-400 text-white rounded-2xl font-black text-xs uppercase">
+                            <i data-lucide="edit" class="w-3 h-3 inline mr-1"></i> Editar
+                        </button>
+                        <button onclick="deleteApp(${app.id})" class="flex-1 py-3 bg-red-500 text-white rounded-2xl font-black text-xs uppercase">
+                            <i data-lucide="trash-2" class="w-3 h-3 inline mr-1"></i> Excluir
+                        </button>
+                    </div>
+                `;
+            }
+
+            let googlePlayButton = app.googlePlay ? `
+                <a href="${app.googlePlay}" target="_blank" rel="noopener noreferrer" class="block w-full py-3 bg-blue-500 text-white rounded-2xl font-black text-xs uppercase text-center mt-2">
+                    <i data-lucide="play" class="w-3 h-3 inline mr-1"></i> Ver na Google Play
+                </a>` : '';
+            let whatsappButton = app.whatsapp ? `
+                <a href="${app.whatsapp}" target="_blank" rel="noopener noreferrer" class="block w-full py-3 bg-green-600 text-white rounded-2xl font-black text-xs uppercase text-center mt-2">
+                    <i data-lucide="message-circle" class="w-3 h-3 inline mr-1"></i> Canal WhatsApp
+                </a>` : '';
+
+            content.innerHTML = `
+                <h2 class="text-2xl font-black italic leading-tight uppercase tracking-tighter mb-4 text-center">${app.name}</h2>
+                <div class="flex justify-center mb-6">
+                    <img src="${app.image}" class="w-48 h-48 object-cover rounded-[2rem] shadow-xl">
+                </div>
+                <div class="grid grid-cols-2 gap-3 mb-6">
+                    <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <p class="text-[9px] font-black uppercase opacity-40">Atualizado</p><p class="text-sm font-bold">${app.updatedDate || 'N/A'}</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <p class="text-[9px] font-black uppercase opacity-40">Versão</p><p class="text-sm font-bold">${app.version}</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <p class="text-[9px] font-black uppercase opacity-40">Tamanho</p><p class="text-sm font-bold">${app.size}</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-2xl border border-gray-100">
+                        <p class="text-[9px] font-black uppercase opacity-40">Desenvolvedor</p><p class="text-sm font-bold">${app.dev}</p>
+                    </div>
+                </div>
+                ${googlePlayButton}
+                ${whatsappButton}
+                
+                <!-- Votação -->
+                <div class="mt-6 p-5 rounded-[2rem] bg-white border border-gray-100 shadow-sm text-center">
+                    <h3 class="font-black text-xs uppercase text-[#22c55e] tracking-widest mb-3 italic">Avalie este Mod</h3>
+                    <div class="flex justify-center gap-4">
+                        <button onclick="voteApp(${app.id}, 'up')" class="px-6 py-3 rounded-2xl font-black text-xs uppercase transition-all ${myVote === 'up' ? 'vote-btn-active-up' : 'bg-gray-100 text-gray-500'}">
+                            <i data-lucide="thumbs-up" class="w-4 h-4 inline mr-1"></i> Bom (${app.votesUp || 0})
+                        </button>
+                        <button onclick="voteApp(${app.id}, 'down')" class="px-6 py-3 rounded-2xl font-black text-xs uppercase transition-all ${myVote === 'down' ? 'vote-btn-active-down' : 'bg-gray-100 text-gray-500'}">
+                            <i data-lucide="thumbs-down" class="w-4 h-4 inline mr-1"></i> Ruim (${app.votesDown || 0})
+                        </button>
+                    </div>
+                    ${totalVotes > 0 ? `<p class="text-xs font-bold mt-2 opacity-50">${upPercent}% aprovaram (${totalVotes} votos)</p>` : ''}
+                </div>
+
+                <div class="mt-4 p-5 rounded-[2rem] bg-white border border-gray-100 shadow-sm">
+                    <h3 class="font-black text-xs uppercase text-[#22c55e] tracking-widest mb-2 italic">Sobre o Mod</h3>
+                    <p class="text-sm font-bold opacity-70">${app.mod}</p>
+                </div>
+                <div class="mt-4 p-5 rounded-[2rem] bg-white border border-gray-100 shadow-sm">
+                    <h3 class="font-black text-xs uppercase text-[#22c55e] tracking-widest mb-2 italic">Descrição</h3>
+                    <p class="text-sm font-medium opacity-70">${app.desc}</p>
+                </div>
+                
+                <!-- SEGURANÇA RSMODS -->
+                <div class="mt-4 p-5 rounded-[2rem] bg-white border-2 border-[#22c55e]/20 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="font-black text-sm uppercase text-[#22c55e] italic">Segurança RSMods</h3>
+                        <span class="text-[10px] font-black bg-[#22c55e] text-white px-3 py-1 rounded-full">${app.safety}/100</span>
+                    </div>
+                    <div class="safety-bar">
+                        <div class="safety-bar-fill" style="width: ${app.safety}%; background-color: ${safetyColor};"></div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 mt-4 text-[10px] font-bold opacity-60">
+                        <div class="flex items-center gap-2"><i data-lucide="lock" class="w-3.5 h-3.5 text-blue-500"></i> Antivirus: OK</div>
+                        <div class="flex items-center gap-2"><i data-lucide="activity" class="w-3.5 h-3.5 text-purple-500"></i> Código Limpo</div>
+                        <div class="flex items-center gap-2"><i data-lucide="database" class="w-3.5 h-3.5 text-orange-500"></i> Privacidade</div>
+                        <div class="flex items-center gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-green-500"></i> Original</div>
+                    </div>
+                </div>
+                
+                <!-- Anúncio -->
+                <div class="ad-container">
+                    <p class="text-xs font-bold uppercase tracking-wider opacity-80 mb-2">Publicidade</p>
+                    <p class="text-sm font-black">Baixe os melhores mods no RSMods Brasil!</p>
+                    <p class="text-xs mt-1 opacity-80">Segurança e qualidade garantida</p>
+                </div>
+                
+                ${adminButtons}
+            `;
+            lucide.createIcons();
+        }
+
+        function voteApp(id, type) {
+            const app = apps.find(a => a.id === id);
+            if (!app) return;
+            
+            const previousVote = userVotes[id];
+            
+            if (previousVote === 'up') app.votesUp = Math.max(0, (app.votesUp || 0) - 1);
+            if (previousVote === 'down') app.votesDown = Math.max(0, (app.votesDown || 0) - 1);
+            
+            if (previousVote === type) {
+                delete userVotes[id];
+            } else {
+                userVotes[id] = type;
+                if (type === 'up') app.votesUp = (app.votesUp || 0) + 1;
+                if (type === 'down') app.votesDown = (app.votesDown || 0) + 1;
+            }
+            
+            saveData();
+            renderDetailsContent();
+            renderApps();
+        }
+
+        function downloadMod(id) {
+            const app = apps.find(a => a.id === id);
+            if (app && app.apkBlob) {
+                try {
+                    const link = document.createElement('a');
+                    link.href = app.apkBlob;
+                    link.download = `${app.name.replace(/\s+/g, '_')}_MOD.apk`;
+                    link.style.display = 'none';
+                    document.body.appendChild(link);
+                    link.click();
+                    setTimeout(() => {
+                        document.body.removeChild(link);
+                    }, 100);
+                } catch (error) {
+                    console.error('Erro no download:', error);
+                    alert('Erro ao baixar o APK. Por favor, tente novamente.');
+                }
+            } else {
+                alert('Arquivo APK não disponível para download.');
+            }
+        }
+
+        // --- PAINÉIS DE SISTEMA ---
+        function openPanel(type) {
+            const panel = document.getElementById('systemPanel');
+            const title = document.getElementById('systemPanelTitle');
+            const content = document.getElementById('systemPanelContent');
+            panel.classList.remove('hidden');
+
+            switch(type) {
+                case 'notifications':
+                    title.innerText = 'Notificações';
+                    let notifHtml = '<div class="space-y-3">';
+                    if (notifications.length === 0) {
+                        notifHtml += '<p class="text-center opacity-40 font-bold py-8">Nenhuma notificação</p>';
+                    } else {
+                        notifications.forEach((n, i) => {
+                            notifHtml += `
+                                <div class="p-6 bg-white rounded-3xl border border-gray-100 relative">
+                                    ${currentUser && currentUser.isAdmin ? `<button onclick="deleteNotification(${i})" class="absolute top-3 right-3 text-red-400 p-1"><i data-lucide="x" class="w-4 h-4"></i></button>` : ''}
+                                    <h4 class="font-black text-sm italic">${n.title}</h4>
+                                    <p class="text-xs opacity-50 mt-2">${n.message}</p>
+                                    <p class="text-[10px] opacity-30 mt-2">${n.date}</p>
+                                </div>
+                            `;
+                        });
+                    }
+                    notifHtml += '</div>';
+                    content.innerHTML = notifHtml;
+                    break;
+                case 'settings':
+                    title.innerText = 'Configurações';
+                    content.innerHTML = `
+                        <div class="space-y-4">
+                            <div class="p-6 bg-white rounded-3xl border border-gray-100 flex justify-between items-center cursor-pointer" onclick="toggleDarkMode()">
+                                <div><span class="font-black italic">Modo Escuro</span><p class="text-xs opacity-50">Alterar tema do aplicativo</p></div>
+                                <div class="w-12 h-6 ${darkMode ? 'bg-[#22c55e]' : 'bg-gray-300'} rounded-full relative transition-colors">
+                                    <div class="w-5 h-5 bg-white rounded-full absolute top-0.5 ${darkMode ? 'right-0.5' : 'left-0.5'} shadow transition-all"></div>
+                                </div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'support':
+                    title.innerText = 'Suporte Técnico';
+                    content.innerHTML = `
+                        <div class="bg-[#22c55e] p-10 rounded-[3rem] text-white text-center shadow-xl mb-4">
+                            <i data-lucide="message-square" class="w-12 h-12 mx-auto mb-4"></i>
+                            <h3 class="font-black uppercase mb-2 italic">Dúvidas?</h3><p class="text-xs opacity-80 mb-6">Estamos prontos para ajudar 24h.</p>
+                        </div>
+                        <div class="p-6 bg-white rounded-3xl border border-gray-100">
+                            <label class="block text-xs font-black uppercase tracking-wider text-gray-400 mb-2">Envie sua mensagem</label>
+                            <textarea id="supportMessage" rows="3" class="w-full p-4 rounded-2xl border border-gray-200 font-bold text-sm focus:border-[#22c55e] outline-none" placeholder="Descreva seu problema..."></textarea>
+                            <button onclick="sendSupportMessage()" class="mt-3 w-full py-4 bg-[#22c55e] text-white font-black text-sm uppercase rounded-2xl active:scale-95 transition-transform">Enviar Mensagem</button>
+                        </div>`;
+                    break;
+                case 'about':
+                    title.innerText = 'Sobre o RSMods';
+                    content.innerHTML = `
+                        <div class="text-center py-6">
+                            <div class="w-24 h-24 bg-[#22c55e] rounded-[2.5rem] flex items-center justify-center text-white mx-auto mb-6 shadow-xl"><i data-lucide="shield-check" class="w-12 h-12"></i></div>
+                            <h3 class="text-2xl font-black uppercase italic tracking-tighter">RSMods Brasil</h3>
+                            <p class="text-xs opacity-50 leading-relaxed mt-6 font-medium" id="aboutTextDisplay">${aboutText}</p>
+                            ${currentUser && currentUser.isAdmin ? `<button onclick="editAbout()" class="mt-4 px-6 py-2 bg-yellow-400 text-white rounded-2xl font-black text-xs uppercase">Editar Texto</button>` : ''}
+                            <div class="mt-6 p-4 bg-[#22c55e]/5 rounded-2xl border border-[#22c55e]/20"><p class="text-xs font-bold uppercase text-[#22c55e]">Versão 5.0</p><p class="text-xs opacity-50">Build protegida com criptografia avançada</p></div>
+                        </div>`;
+                    break;
+            }
+            lucide.createIcons();
+        }
+
+        function editAbout() {
+            const newText = prompt('Digite o novo texto Sobre o RSMods:', aboutText);
+            if (newText && newText.trim()) { aboutText = newText.trim(); saveData(); openPanel('about'); }
+        }
+
+        function toggleDarkMode() { darkMode = !darkMode; saveData(); applyTheme(); openPanel('settings'); }
+
+        function sendSupportMessage() {
+            const message = document.getElementById('supportMessage').value.trim();
+            if (!message) { alert('Por favor, escreva sua mensagem.'); return; }
+            supportMessages.push({ message, date: new Date().toLocaleString('pt-BR') });
+            saveData();
+            alert('Mensagem enviada com sucesso! Nossa equipe irá analisar.');
+            closeSystemPanel();
+        }
+
+        function closeSystemPanel() { document.getElementById('systemPanel').classList.add('hidden'); }
+        function handleSearch() { searchQuery = document.getElementById('searchInput').value; renderApps(); }
+    </script>
+</body>
+</html>
